@@ -12,17 +12,20 @@ extends Node2D
 #func _physics_process(delta: float) -> void:
 	#pass
 	
-func _process(delta: float) -> void:
-	look_at(Velocity)
+func _process(_delta: float) -> void:
+	# Orient the sprite only if velocity is non-zero
+	if Velocity.length() > 1e-6:
+		look_at(global_position + Velocity)
 
-func set_velocity(v: Vector2):
+func set_velocity(v: Vector2) -> void:
+	# Ensure it's a Vector2 and applied immediately
 	Velocity = v
 	
-func set_type(type: String):
+func set_type(type: String) -> void:
 	Type = type
 	if Type == 'Satellite':
 		Mass = 0.1
 	elif Type == 'Planet':
-		Mass = 500
+		Mass = 500.0
 	elif Type == 'Star':
-		Mass = 10000
+		Mass = 10000.0

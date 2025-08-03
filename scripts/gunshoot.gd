@@ -5,6 +5,10 @@ const objects: Dictionary[String, PackedScene] = {
 	"Satellite": preload("res://scenes/Yeetables/satelite.tscn")
 }
 
+@export var muzzle_speed_star: float = 0.0
+@export var muzzle_speed_planet: float = 200.0
+@export var muzzle_speed_satellite: float = 260.0
+
 @onready var universe_node: Node = %universe
 @onready var planet_button: Button = %ShootSelector/PlanetButton
 @onready var group: ButtonGroup = planet_button.button_group
@@ -48,6 +52,26 @@ func _shoot_selected() -> void:
 		var forward := Vector2.UP.rotated(self.global_rotation)
 		var half_len = max(tex_size.x, tex_size.y) * 0.5
 		spawn_offset = forward * half_len
+
+	# Compute initial velocity based on aim distance for noticeable power
+	# Direction from gun to mouse controls both direction and power (no orbit help)
+	var aim_dir: Vector2 = (get_global_mouse_position() - self.global_position)
+	var dist: float = aim_dir.length()
+	var dir: Vector2 = aim_dir.normalized()
+
+	# Base per-type multipliers (exports) combined with distance-based scaling
+	var base_speed: float = muzzle_speed_planet
+	if key == "Star":
+		base_speed = muzzle_speed_star
+	elif key == "Satellite":
+		base_speed = muzzle_speed_satellite
+
+	# Gentle distance scaling so it's a small push, not a yeet
+	# effective_speed = base * clamp(dist / 200.0, 0..2)
+	var scale: float = clamp(dist / 200.0, 0.0, 2.0)
+	var effective_speed: float = base_speed * scale
+	node.Velocity = dir * effective_speed
+
 	node.global_position = self.global_position + spawn_offset
 	node.global_rotation = self.global_rotation
 	spawn_object.emit(node)
